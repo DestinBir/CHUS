@@ -1,0 +1,48 @@
+{% extends 'main/base_2.html' %}
+
+{% load static %}
+
+{% block title %}Sign Up {% endblock %}
+
+{% block content %}
+
+<div class="card shadow-lg o-hidden border-0 my-5">
+    <div class="card-body p-0">
+        <div class="row">
+            <div class="col-lg-5 d-none d-lg-flex">
+                <div class="flex-grow-1 bg-register-image" style="background-image: url(&quot;../static/img/signImg.png&quot;);"></div>
+            </div>
+            <div class="col-lg-7">
+                <div class="p-5">
+                    <div class="text-center">
+                        <h4 class="text-dark mb-4">Create an Account!</h4>
+                    </div>
+                    <form class="user" method=POST>
+                        {% csrf_token %}
+                        {% if error %}
+                        <p class="text-danger small">{{ error }}</p>
+                        {% endif%}
+                        <div class="mb-3"><input class="form-control form-control-user" type="email" placeholder="Email Address" name="email"></div>
+                        <div class="row mb-3">
+                            <div class="col-sm-6 mb-3 mb-sm-0"><input class="form-control form-control-user" type="password" placeholder="Password" name="password"></div>
+                            <div class="col-sm-6"><input class="form-control form-control-user" type="text" placeholder="Username" name="username"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-6"><input class="form-control form-control-user" type="text" placeholder="Telephone" name="number"></div>
+                        </div>
+                        <button class="btn btn-success d-block btn-user w-100" type="submit">Register Account</button>
+                        <hr>
+                        <p class="small">Already have an account? <a href="{% url 'login' %}">Login Here</a></p>
+                        <hr>
+                    </form>
+                    <div class="text-center">
+                        <p class="small mb-2">For more information, contact the design company, <a href="mailto:codega.info@gmail.com,biringaninedestin@gmail.com">Code, Growth Alive.</a></p>
+                        <p class="small ">&copy;<span id="currentYear"></span> - Code, Growth Alive</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

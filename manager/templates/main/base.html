@@ -1,0 +1,125 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>{% block title %} {% endblock %} - CHUS</title>
+    <meta name="theme-color" content="#f8e377">
+    <meta name="description" content="Une plateforme de gestion de finances d'une église.">
+    <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i&amp;display=swap">
+    <link rel="stylesheet" href="{% static 'fonts/fontawesome-all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/Stats-icons.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+    <style>
+        .nav-link {
+            transition: color 0.3s ease, background-color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #ffffff; /* Couleur du texte survolé */
+            background-color: #007bff; /* Couleur de fond survolée */
+        }
+
+        .navbar {
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+        }
+
+        body {
+            padding-top: 70px; /* Hauteur de la navbar pour éviter le chevauchement */
+            background-color: #f8f9fc; /* Couleur de fond */
+        }
+    </style>
+    <style>
+        /* Custom CSS to center the content */
+        .centered {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Change to 100vh for full screen */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Background image with opacity */
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15; /* Opacity */
+            background-image: url('{% static "img/restau/logo.jpg" %}'); /* Use Django's static template tag */
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+
+<body id="page-top" class="">
+    <div id="wrapper">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex justify-content-center align-items-center" href="{% url 'home' %}">
+                    <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-laugh-wink"></i></div>
+                    <div class="sidebar-brand-text mx-3"><span>Pain de vie</span></div>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-black" href="{% url 'home' %}"><i class="fa fa-home mr-1"></i><span> Accueil</span></a>
+                        </li>
+                        {% if request.user.role != 'Compt' and request.user.role != 'Secrétaire' %}
+                        <li class="nav-item">
+                            <a class="nav-link text-black" href="{% url 'all_entries' %}"><i class="fa fa-arrow-circle-up mr-1"></i><span> Entrées</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-black" href="{% url 'all_exits' %}"><i class="fa fa-arrow-circle-down mr-1"></i><span> Sorties</span></a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link text-black" href="{% url 'profile' %}"><i class="fa fa-user-circle mr-1"></i><span> Profile</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-black" href="{% url 'logout' %}"><i class="fa fa-sign-out-alt mr-1"></i><span> Déconnexion</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <div class="d-flex flex-column min-vh-100" id="content-wrapper">
+            {% block content %}
+            {% endblock %}
+            <footer class="bg-white sticky-footer mt-auto">
+                <div class="container my-auto">
+                    <div class="text-center my-auto">
+                        <span>Copyright © CHUS 2024 by <a href="https://codegrowthalive.com" style="text-decoration: none;">Code, Growth Alive</a></span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        <a class="border rounded d-inline scroll-to-top" href="#page-top">
+            <i class="fas fa-angle-up"></i>
+        </a>
+    </div>
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'js/chart.min.js' %}"></script>
+    <script src="{% static 'js/bs-init.js' %}"></script>
+    <script src="{% static 'js/theme.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+</body>
+
+</html>

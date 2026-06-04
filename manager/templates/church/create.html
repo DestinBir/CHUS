@@ -1,0 +1,233 @@
+{% extends 'main/base.html' %}
+
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+{% if entry_form %}
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-9 mb-4 ">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="text-primary fw-bold m-0">{{ title }}</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" id="entry-form" class="form">
+                    {% csrf_token %}
+                    {{ entry_form.as_p }}
+                    <div id="bill-rows">
+                        <h4>Lignes d'Entrée</h4>
+                        <div class="form-row bill-row">
+                            <div class="form-group col-md-6">
+                                <label for="id_row_entries_0_type">Type</label>
+                                <select name="type" class="form-control" id="id_row_entries_0_type">
+                                    <option value="Offrandes Ecodim">Offrandes Ecodim</option>
+                                    <option value="Loyers Hebdomadaires">Loyers Hebdomadaires</option>
+                                    <option value="Loyers Mensuels">Loyers Mensuels</option>
+                                    <option value="Offrandes Ordinaires">Offrandes Ordinaires</option>
+                                    <option value="Dîmes">Dîmes</option>
+                                    <option value="Actions de Grâce">Actions de Grâce</option>
+                                    <option value="Contribution">Contribution</option>
+                                    <option value="Autres">Autres</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="id_row_entries_0_devise">Devise</label>
+                                <select name="devise" class="form-control" id="id_row_entries_0_devise">
+                                    <option value="USD">USD</option>
+                                    <option value="CDF">CDF</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="id_row_entries_0_montant">Montant</label>
+                                <input type="number" name="montant" class="form-control" id="id_row_entries_0_montant">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="bill_rows" id="bill-rows-input">
+
+                    <button type="button" class="btn btn-warning m-3" id="add-row">Ajouter une Ligne</button>
+                    <button type="submit" class="btn btn-success m-3">Enregistrer</button>
+                    <a class="btn btn-primary" href="{% url 'home' %}"><i class="fas fa-arrow-left"></i> Retour</a>
+                </form>
+            </div>
+        </div>
+    </div>  
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('add-row').addEventListener('click', function() {
+            var newRowNum = document.querySelectorAll('.bill-row').length;
+            var rowHtml = `
+                <hr>
+                <div class="form-row bill-row">
+                    <div class="form-group col-md-6">
+                        <label for="id_row_entries_${newRowNum}_type">Type</label>
+                        <select name="type" class="form-control" id="id_row_entries_${newRowNum}_type">
+                            <option value="Offrandes Ecodim">Offrandes Ecodim</option>
+                            <option value="Loyers Hebdomadaires">Loyers Hebdomadaires</option>
+                            <option value="Loyers Mensuels">Loyers Mensuels</option>
+                            <option value="Offrandes Ordinaires">Offrandes Ordinaires</option>
+                            <option value="Dîmes">Dîmes</option>
+                            <option value="Actions de Grâce">Actions de Grâce</option>
+                            <option value="Contribution">Contribution</option>
+                            <option value="Autres">Autres</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="id_row_entries_${newRowNum}_devise">Devise</label>
+                        <select name="devise" class="form-control" id="id_row_entries_${newRowNum}_devise">
+                            <option value="USD">USD</option>
+                            <option value="CDF">CDF</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="id_row_entries_${newRowNum}_montant">Montant</label>
+                        <input type="number" name="montant" class="form-control" id="id_row_entries_${newRowNum}_montant">
+                    </div>
+                </div>
+            `;
+            document.getElementById('bill-rows').insertAdjacentHTML('beforeend', rowHtml);
+        });
+
+        document.getElementById('entry-form').addEventListener('submit', function() {
+            var rows = [];
+            document.querySelectorAll('.bill-row').forEach(function(row) {
+                var type = row.querySelector('[name="type"]').value;
+                var montant = row.querySelector('[name="montant"]').value;
+                var devise = row.querySelector('[name="devise"]').value;
+                rows.push({ type: type, montant: montant, devise: devise });
+            });
+            document.getElementById('bill-rows-input').value = JSON.stringify(rows);
+        });
+    });
+</script>
+{% elif exit_form %}
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="text-primary fw-bold m-0">{{ title }}</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" id="exit-form" class="form">
+                    {% csrf_token %}
+                    {{ exit_form.as_p }}
+                    <div id="bill-rows">
+                        <h4>Lignes de Sortie</h4>
+                        <div class="form-row bill-row">
+                            <div class="form-group col-md-6">
+                                <label for="id_row_exits_0_type">Type</label>
+                                <select name="type" class="form-control" id="id_row_exits_0_type">
+                                    <option value="Cash power">Cash power</option>
+                                    <option value="Transports Choristes et protocole">Transports Choristes et protocole</option>
+                                    <option value="Cafeteria Pasteurs">Cafeteria Pasteurs</option>
+                                    <option value="Cafeteria choristes & protocoles">Cafeteria choristes & protocoles</option>
+                                    <option value="Réception de nouveaux venus">Réception de nouveaux venus</option>
+                                    <option value="Loyers résidences Pasteurs">Loyers résidences Pasteurs</option>
+                                    <option value="Loyer Eglises">Loyer Eglises</option>
+                                    <option value="Achat Parcelle">Achat Parcelle</option>
+                                    <option value="Fourniture de Bureau">Fourniture de Bureau</option>
+                                    <option value="Musique">Musique</option>
+                                    <option value="Achat produits d'entretien toilette">Achat produits d'entretien toilette</option>
+                                    <option value="Assistance sociale">Assistance sociale</option>
+                                    <option value="Abonnement Internet">Abonnement Internet</option>
+                                    <option value="Imprévu">Imprévu</option>
+                                    <option value="Salaires Pastoraux">Salaires Pastoraux</option>
+                                    <option value="Salaire secrétaire">Salaire secrétaire</option>
+                                    <option value="Restauration Pasteur">Restauration Pasteur</option>
+                                    <option value="Gardien">Gardien</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="id_row_exits_0_devise">Devise</label>
+                                <select name="devise" class="form-control" id="id_row_exits_0_devise">
+                                    <option value="USD">USD</option>
+                                    <option value="CDF">CDF</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="id_row_exits_0_montant">Montant</label>
+                                <input type="number" name="montant" class="form-control" id="id_row_exits_0_montant">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="bill_rows" id="bill-rows-input">
+
+                    <button type="button" class="btn btn-warning m-3" id="add-row">Ajouter une Ligne</button>
+                    <button type="submit" class="btn btn-success m-3">Enregistrer</button>
+                    <a class="btn btn-primary" href="{% url 'home' %}"><i class="fas fa-arrow-left"></i> Retour</a>
+                </form>
+            </div>
+        </div>
+    </div>  
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('add-row').addEventListener('click', function() {
+            var newRowNum = document.querySelectorAll('.bill-row').length;
+            var rowHtml = `
+                <hr>
+                <div class="form-row bill-row">
+                    <div class="form-group col-md-6">
+                        <label for="id_row_exits_${newRowNum}_type">Type</label>
+                        <select name="type" class="form-control" id="id_row_exits_${newRowNum}_type">
+                            <option value="Cash power">Cash power</option>
+                            <option value="Transports Choristes et protocole">Transports Choristes et protocole</option>
+                            <option value="Cafeteria Pasteurs">Cafeteria Pasteurs</option>
+                            <option value="Cafeteria choristes & protocoles">Cafeteria choristes & protocoles</option>
+                            <option value="Réception de nouveaux venus">Réception de nouveaux venus</option>
+                            <option value="Loyers résidences Pasteurs">Loyers résidences Pasteurs</option>
+                            <option value="Loyer Eglises">Loyer Eglises</option>
+                            <option value="Achat Parcelle">Achat Parcelle</option>
+                            <option value="Fourniture de Bureau">Fourniture de Bureau</option>
+                            <option value="Musique">Musique</option>
+                            <option value="Achat produits d'entretien toilette">Achat produits d'entretien toilette</option>
+                            <option value="Assistance sociale">Assistance sociale</option>
+                            <option value="Abonnement Internet">Abonnement Internet</option>
+                            <option value="Imprévu">Imprévu</option>
+                            <option value="Salaires Pastoraux">Salaires Pastoraux</option>
+                            <option value="Salaire secrétaire">Salaire secrétaire</option>
+                            <option value="Restauration Pasteur">Restauration Pasteur</option>
+                            <option value="Gardien">Gardien</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="id_row_exits_${newRowNum}_devise">Devise</label>
+                        <select name="devise" class="form-control" id="id_row_exits_${newRowNum}_devise">
+                            <option value="USD">USD</option>
+                            <option value="CDF">CDF</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="id_row_exits_${newRowNum}_montant">Montant</label>
+                        <input type="number" name="montant" class="form-control" id="id_row_exits_${newRowNum}_montant">
+                    </div>
+                </div>
+            `;
+            document.getElementById('bill-rows').insertAdjacentHTML('beforeend', rowHtml);
+        });
+
+        document.getElementById('exit-form').addEventListener('submit', function() {
+            var rows = [];
+            document.querySelectorAll('.bill-row').forEach(function(row) {
+                var type = row.querySelector('[name="type"]').value;
+                var montant = row.querySelector('[name="montant"]').value;
+                var devise = row.querySelector('[name="devise"]').value;
+                rows.push({ type: type, montant: montant, devise: devise });
+            });
+            document.getElementById('bill-rows-input').value = JSON.stringify(rows);
+        });
+    });
+</script>
+
+{% endif %}
+</div>
+{% endblock %}

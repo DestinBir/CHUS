@@ -1,0 +1,327 @@
+{% extends 'main/base.html' %}
+
+{% load static %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+    <div class="d-sm-flex justify-content-between align-items-center mb-4 mx-5">
+        <h3 class="text-dark mb-0">Accueil</h3>
+        {% if request.user.role != 'Compt' %}
+        <a class="btn btn-primary btn-sm d-sm-inline-block" role="button" href="{% url 'annual' %}">
+            <i class="fas fa-download fa-sm text-white-50"></i>&nbsp;Consulter Rapport Annuel
+        </a>
+        {% endif %}
+        {% if request.user.role == 'Compt' or request.user.role == 'Secrétaire' %}
+        <a class="btn btn-success btn-sm d-none d-sm-inline-block" role="button" href="{% url 'create_entry' %}">
+            <i class="fas fa-pen fa-sm text-white-50"></i>&nbsp;Nouvel Entrée
+        </a>
+        {% if request.user.role == 'Secrétaire' %}
+        <a class="btn btn-danger btn-sm d-none d-sm-inline-block" role="button" href="{% url 'create_exit' %}">
+            <i class="fas fa-pen fa-sm text-white-50"></i>&nbsp;Nouvelle Sortie
+        </a>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    {% if request.user.role != 'Compt' %}
+    <div class="row mt-3">
+        <div class="col-md-6 col-xl-3 mb-4">
+            <div class="card shadow border-start-success py-2">
+                <div class="card-body">
+                    <div class="row align-items-center no-gutters">
+                        <div class="col me-2">
+                            <div class="text-uppercase text-success fw-bold text-xs mb-1">
+                                <a href="{% url 'all_entries' %}" class="text-decoration-none text-success">
+                                    <span>Entrées de la semaine</span>
+                                </a>
+                            </div>
+                            <div class="text-dark fw-bold h5 mb-0">
+                                <span>{{ this_week_total_entree_amount_usd }} $</span>
+                                <br>
+                                <span>{{ this_week_total_entree_amount_cdf }} CDF</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-arrow-down fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-4">
+            <div class="card shadow border-start-danger py-2">
+                <div class="card-body">
+                    <div class="row align-items-center no-gutters">
+                        <div class="col me-2">
+                            <div class="text-uppercase text-danger fw-bold text-xs mb-1">
+                                <a href="{% url 'all_exits' %}" class="text-decoration-none text-danger">
+                                    <span>Sorties de la semaine</span>
+                                </a>
+                            </div>
+                            <div class="text-dark fw-bold h5 mb-0">
+                                <span>{{ this_week_total_sortie_amount_usd }} $</span>
+                                <br>
+                                <span>{{ this_week_total_sortie_amount_cdf }} CDF</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-arrow-up fa-2x text-danger"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-4">
+            <div class="card shadow border-start-warning py-2">
+                <div class="card-body">
+                    <div class="row align-items-center no-gutters">
+                        <div class="col me-2">
+                            <div class="text-uppercase text-warning fw-bold text-xs mb-1">
+                                <span>Reste de la semaine</span>
+                            </div>
+                            <div class="text-dark fw-bold h5 mb-0">
+                                <span>{{ benefice_usd }} $</span>
+                                <br>
+                                <span>{{ benefice_cdf }} CDF</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-4">
+            <div class="card shadow border-start-primary py-2">
+                <div class="card-body">
+                    <div class="row align-items-center no-gutters">
+                        <div class="col me-2">
+                            <a href="{% url 'pending_exit' %}" style="text-decoration: none;">
+                                <div class="text-uppercase text-danger h6 fw-bold mb-1">
+                                    <span>Sorties en attente : {{ sorties_en_attente }}</span>
+                                </div>
+                            </a>
+                            <br>
+                            <a href="{% url 'pending_entry' %}" style="text-decoration: none;">
+                                <div class="text-uppercase text-success h6 fw-bold mb-1">
+                                    <span>Entrées en attente : {{ entrees_en_attente }}</span>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row mt-3">
+        <div class="col-md-6 mb-4">
+            <a href="{% url 'daily' %}" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary mb-0" style="font-size: 1.5rem;">Aujourd'hui</h5>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="text-success">Entrées:</h5>
+                                <p class="card-text">
+                                    {{ today_total_entree_amount_usd }} $ | {{ today_total_entree_amount_cdf }} CDF
+                                    <br>
+                                    {% if today_total_entree_amount_usd > yesterday_total_entree_amount_usd %}
+                                        Aujourd'hui il y a {{ daily_difference_usd|floatformat:"2" }} $ de plus qu'hier
+                                    {% elif today_total_entree_amount_usd < yesterday_total_entree_amount_usd %}
+                                        Aujourd'hui il y a {{ daily_difference_usd|floatformat:"2" }} $ de moins qu'hier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                    <br>
+                                    {% if today_total_entree_amount_cdf > yesterday_total_entree_amount_cdf %}
+                                        Aujourd'hui il y a {{ daily_difference_cdf|floatformat:"2" }} CDF de plus qu'hier
+                                    {% elif today_total_entree_amount_cdf < yesterday_total_entree_amount_cdf %}
+                                        Aujourd'hui il y a {{ daily_difference_cdf|floatformat:"2" }} CDF de moins qu'hier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% if request.user.role != 'Compt' %}
+                            <div class="col-md-6">
+                                <h5 class="text-danger">Sorties:</h5>
+                                <p class="card-text">
+                                    {{ today_total_sortie_amount_usd }} $ | {{ today_total_sortie_amount_cdf }} CDF
+                                    <br>
+                                    {% if today_total_sortie_amount_usd > yesterday_total_sortie_amount_usd %}
+                                        Aujourd'hui il y a {{ daily_difference_sortie_usd|floatformat:"2" }} $ de plus qu'hier
+                                    {% elif today_total_sortie_amount_usd < yesterday_total_sortie_amount_usd %}
+                                        Aujourd'hui il y a {{ daily_difference_sortie_usd|floatformat:"2" }} $ de moins qu'hier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                    <br>
+                                    {% if today_total_sortie_amount_cdf > yesterday_total_sortie_amount_cdf %}
+                                        Aujourd'hui il y a {{ daily_difference_sortie_cdf|floatformat:"2" }} CDF de plus qu'hier
+                                    {% elif today_total_sortie_amount_cdf < yesterday_total_sortie_amount_cdf %}
+                                        Aujourd'hui il y a {{ daily_difference_sortie_cdf|floatformat:"2" }} CDF de moins qu'hier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        {% if request.user.role != 'Compt' %}
+        <div class="col-md-6 mb-4">
+            <a href="{% url 'monthly' %}" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary mb-0" style="font-size: 1.5rem;">Ce Mois</h5>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="text-success">Entrées:</h5>
+                                <p class="card-text">
+                                    {{ this_month_total_entree_amount_usd }} $ | {{ this_month_total_entree_amount_cdf }} CDF
+                                    <br>
+                                    {% if this_month_total_entree_amount_usd > last_month_total_entree_amount_usd %}
+                                        Ce mois-ci il y a {{ monthly_difference_usd|floatformat:"2" }} $ de plus que le mois dernier
+                                    {% elif this_month_total_entree_amount_usd < last_month_total_entree_amount_usd %}
+                                        Ce mois-ci il y a {{ monthly_difference_usd|floatformat:"2" }} $ de moins que le mois dernier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                    <br>
+                                    {% if this_month_total_entree_amount_cdf > last_month_total_entree_amount_cdf %}
+                                        Ce mois-ci il y a {{ monthly_difference_cdf|floatformat:"2" }} CDF de plus que le mois dernier
+                                    {% elif this_month_total_entree_amount_cdf < last_month_total_entree_amount_cdf %}
+                                        Ce mois-ci il y a {{ monthly_difference_cdf|floatformat:"2" }} CDF de moins que le mois dernier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% if request.user.role != 'Compt' %}
+                            <div class="col-md-6">
+                                <h5 class="text-danger">Sorties:</h5>
+                                <p class="card-text">
+                                    {{ this_month_total_sortie_amount_usd }} $ | {{ this_month_total_sortie_amount_cdf }} CDF
+                                    <br>
+                                    {% if this_month_total_sortie_amount_usd > last_month_total_sortie_amount_usd %}
+                                        Ce mois-ci il y a {{ monthly_difference_sortie_usd|floatformat:"2" }} $ de plus que le mois dernier
+                                    {% elif this_month_total_sortie_amount_usd < last_month_total_sortie_amount_usd %}
+                                        Ce mois-ci il y a {{ monthly_difference_sortie_usd|floatformat:"2" }} $ de moins que le mois dernier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                    <br>
+                                    {% if this_month_total_sortie_amount_cdf > last_month_total_sortie_amount_cdf %}
+                                        Ce mois-ci il y a {{ monthly_difference_sortie_cdf|floatformat:"2" }} CDF de plus que le mois dernier
+                                    {% elif this_month_total_sortie_amount_cdf < last_month_total_sortie_amount_cdf %}
+                                        Ce mois-ci il y a {{ monthly_difference_sortie_cdf|floatformat:"2" }} CDF de moins que le mois dernier
+                                    {% else %}
+                                        Aucun changement
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if request.user.role != 'Compt' %}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <a href="{% url 'weekly' %}" class="text-decoration-none">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title text-warning mb-0" style="font-size: 1.5rem;">Cette semaine</h5>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="text-success">Entrées:</h5>
+                                <p class="card-text">
+                                    {{ this_week_total_entree_amount_usd }} $ | {{ this_week_total_entree_amount_cdf }} CDF
+                                    <br>
+                                    {% if this_week_total_entree_amount_usd > last_week_total_entree_amount_usd %}
+                                        Aujourd'hui il y a {{ weekly_difference_usd|floatformat:"2" }} $ de plus que la semaine passée
+                                    {% elif this_week_total_entree_amount_usd < last_week_total_entree_amount_usd %}
+                                        Aujourd'hui il y a {{ weekly_difference_usd|floatformat:"2" }} $ de moins que la semaine passée
+                                    {% else %}
+                                        Aucun changement 
+                                    {% endif %}
+                                    <br>
+                                    {% if this_week_total_entree_amount_cdf > last_week_total_entree_amount_cdf %}
+                                        Aujourd'hui il y a {{ weekly_difference_cdf|floatformat:"2" }} FC de plus que la semaine passée
+                                    {% elif this_week_total_entree_amount_cdf < last_week_total_entree_amount_cdf %}
+                                        Aujourd'hui il y a {{ weekly_difference_cdf|floatformat:"2" }} FC de moins que la semaine passée 
+                                    {% else %}
+                                        Aucun changement 
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="text-danger">Sorties:</h5>
+                                <p class="card-text">
+                                    {{ this_week_total_sortie_amount_usd }} $ | {{ this_week_total_sortie_amount_cdf }} CDF
+                                    <br>
+                                    {% if this_week_total_sortie_amount_usd > last_week_total_sortie_amount_usd %}
+                                        Aujourd'hui il y a {{ weekly_difference_sortie_usd|floatformat:"2" }} $ de plus que la semaine passée
+                                    {% elif this_week_total_sortie_amount_usd < last_week_total_sortie_amount_usd %}
+                                        Aujourd'hui il y a {{ weekly_difference_sortie_usd|floatformat:"2" }} $ de moins que la semaine passée
+                                    {% else %}
+                                        Aucun changement 
+                                    {% endif %}
+                                    <br>
+                                    {% if this_week_total_sortie_amount_cdf > last_week_total_sortie_amount_cdf %}
+                                        Aujourd'hui il y a {{ weekly_difference_sortie_cdf|floatformat:"2" }} FC de plus que la semaine passée
+                                    {% elif this_week_total_sortie_amount_cdf < last_week_total_sortie_amount_cdf %}
+                                        Aujourd'hui il y a {{ lweekly_difference_sortie_cdf|floatformat:"2" }} FC de moins que la semaine passée
+                                    {% else %}
+                                        Aucun changement 
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title text-info mb-0" style="font-size: 1.5rem;">Cette année</h5>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-success">Entrées:</h5>
+                            <p class="card-text">{{ all_entrees_amount_usd }} $  |  {{ all_entrees_amount_cdf }} CDF</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-danger">Sorties:</h5>
+                            <p class="card-text">{{ all_sorties_amount_usd }} $  |  {{ all_sorties_amount_cdf }} CDF</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

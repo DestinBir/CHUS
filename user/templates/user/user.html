@@ -1,0 +1,195 @@
+{% extends 'main/base_2.html' %}
+
+{% load static %}
+
+{% block title %}User {% endblock %}
+
+{% block content %}
+
+<br>
+
+<h3 class="text-black mx-4 text-center">{{ title }}</h3>
+
+{% if title == 'Profile' %}
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-around">
+                <a class="text-black fw-bold m-0" href="{% url 'home' %}"><i class="fas fa-arrow-left"></i></a>
+                <h6 class="text-black  fw-bold m-0">Home</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <td>Username</td>
+                                        <td>{{ user.username }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Email</td>
+                                        <td>{{ user.email }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Phone</td>
+                                        <td>{{ user.number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Role</td>
+                                        <td>{{ user.role}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url 'change_password' %}" class="btn btn-warning mx-4 my-1 rounded" type="button">Change Password</a>
+            </div>
+        </div>
+        <br>
+        
+        <div class="justify-content-around">
+            
+        </div>
+
+    </div>
+</div>
+{% elif title == 'Edit Profile' %}
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-around">
+                <a class="text-black fw-bold m-0" href="{% url 'all_user' %}"><i class="fas fa-arrow-left"></i></a>
+                <h6 class="text-black  fw-bold m-0">Users</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <p class="text-danger small">{{ error }}</p>
+                    {{ form.as_p }}
+                    <div class="d-flex justify-content-around">
+                        <button type="submit" class="btn btn-warning mx-4 my-1 rounded">Save</button>
+                        <a href="{% url 'all_user' %}" class="btn btn-warning mx-4 my-1 rounded" type="button">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif title == 'Change Password' %}
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-around">
+                <a class="text-black fw-bold m-0" href="{% url 'profile' %}"><i class="fas fa-arrow-left"></i></a>
+                <h6 class="text-black  fw-bold m-0">Change Password</h6>
+            </div>
+            <div class="card-body">
+                <p class="text-danger small">{{ error }}</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_old_password">Old Password</label>
+                        <input type="password" name="password" class="form-control" id="id_old_password">
+                    </div>
+                    <div class="form-group">
+                        <label for="id_new_password">New Password</label>
+                        <input type="password" name="new_password" class="form-control" id="id_new_password">
+                    </div>
+                    <div class="d-flex justify-content-around">
+                        <button type="submit" class="btn btn-warning mx-4 my-1 rounded">Save</button>
+                        <a href="{% url 'profile' %}" class="btn btn-warning mx-4 my-1 rounded" type="button">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif title == 'Forget Password' %}
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-around">
+                <a class="text-black fw-bold m-0" href="{% url 'login' %}"><i class="fas fa-arrow-left"></i></a>
+                <h6 class="text-black  fw-bold m-0">Forget Password</h6>
+            </div>
+            <div class="card-body">
+                <p class="text-danger small">{{ error }}</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_email">Email</label>
+                        <input type="email" name="email" class="form-control" id="id_email">
+                    </div>
+                    <div class="d-flex justify-content-around">
+                        <button type="submit" class="btn btn-warning mx-4 my-1 rounded">Send</button>
+                        <a href="{% url 'login' %}" class="btn btn-warning mx-4 my-1 rounded" type="button">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif title == 'All Employee' %}
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-around">
+                <a class="text-black fw-bold m-0" href="{% url 'home' %}"><i class="fas fa-arrow-left"></i></a>
+                <h6 class="text-black  fw-bold m-0">All Employees</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.number }}</td>
+                                <td>{{ user.role }}</td>
+                                <td><a href="{% url 'edit_profile' user.id %}" class="btn btn-warning rounded" type="button">Edit</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <a href="{% url 'home' %}" class="btn btn-warning mx-4 my-1 rounded" type="button">Back</a>
+        </div>
+    </div>
+</div>
+{% elif title == 'Payment Type' %}
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-9 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-around">
+                <a class="text-black fw-bold m-0" href="{% url 'order' order.id %}"><i class="fas fa-arrow-left"></i></a>
+                <h6 class="text-black  fw-bold m-0">Order</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="d-flex justify-content-around">
+                        <button type="submit" class="btn btn-warning mx-4 my-1 rounded">Save</button>
+                        <a href="{% url 'order' order.id %}" class="btn btn-warning mx-4 my-1 rounded" type="button">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

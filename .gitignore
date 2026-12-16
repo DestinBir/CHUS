@@ -90,3 +90,7 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+# Local data & secrets
+db.sqlite3
+.env
+media/

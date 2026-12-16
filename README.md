@@ -1,48 +1,77 @@
-# CHUS — Caisse Hebdomadaire de l'Unité Spirituelle
+# CHUS — Church Weekly Cash Book
 
-Système de gestion financière pour églises. Permet d'enregistrer les entrées (offrandes, dîmes, etc.) et sorties (dépenses), de les valider, et de générer des rapports PDF (journalier, hebdomadaire, mensuel, annuel).
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-4.2-092E20?logo=django&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Fonctionnalités
+**CHUS** (*Caisse Hebdomadaire de l'Unité Spirituelle*) is a financial management system for churches.
+Treasurers record income (offerings, tithes, rent…) and expenses (electricity, transport, salaries…),
+validate each entry, and generate signed PDF reports for any period.
 
-- **Gestion des utilisateurs** — inscription, connexion, profil, changement de mot de passe, réinitialisation par email
-- **Gestion des églises** — création et listage des églises
-- **Entrées** — enregistrement des recettes avec types (offrandes, dîmes, loyers, etc.) en USD et CDF
-- **Sorties** — enregistrement des dépenses (cash power, transport, salaires, etc.) en USD et CDF
-- **Validation** — chaque entrée/sortie passe par un statut : *En attente → Valide / Rejeté*
-- **Rapports PDF** — génération de rapports journaliers, hebdomadaires, mensuels et annuels avec logo et signature
+## Features
 
-## Stack technique
+- **User accounts** — sign-up, login, profile, password change and email-based reset
+- **Church management** — create and list churches
+- **Income** — record receipts by type in **USD** and **CDF**
+- **Expenses** — record spending by category in USD and CDF
+- **Validation workflow** — every entry moves through *Pending → Approved / Rejected*
+- **PDF reports** — daily, weekly, monthly and yearly reports with logo and signature
 
-- **Django 4.2** — framework web
-- **SQLite** — base de données
-- **ReportLab** — génération de PDF
-- **Pillow** — traitement d'images
+## Tech stack
 
-## Installation
+| Layer | Tools |
+| --- | --- |
+| Backend | Django 4.2, python-decouple |
+| Database | SQLite (development) |
+| Reports | ReportLab, Pillow |
+| Frontend | Bootstrap, Chart.js |
+
+## Getting started
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/DestinBir/CHUS.git
 cd CHUS
 python -m venv venv
-source venv/bin/activate
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env            # then fill in your own values
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
+Open http://127.0.0.1:8000.
+
 ## Configuration
 
-Les paramètres emails sont dans `main/settings.py`. Pour la production, utilisez des variables d'environnement avec `python-decouple`.
+All secrets are read from environment variables (or a `.env` file) — see [`.env.example`](.env.example).
 
-```python
-# Exemple .env
-SECRET_KEY=votre_cle
-EMAIL_HOST_PASSWORD=votre_password
+| Variable | Description |
+| --- | --- |
+| `SECRET_KEY` | Django secret key (required in production) |
+| `DEBUG` | `True` for development, `False` in production |
+| `ALLOWED_HOSTS` | Comma-separated host names |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP settings for password-reset emails |
+
+## Usage
+
+1. Sign in at `/admin` with the superuser and create churches.
+2. Users register at `/user/signup`.
+3. Income and expenses are managed from `/manager/`.
+
+## Project structure
+
+```
+main/       Django project settings and URLs
+manager/    Churches, income, expenses, validation and PDF reports
+user/       Custom user model and authentication views
+static/     CSS, JS, fonts and images
 ```
 
-## Utilisation
+## License
 
-1. Créez un compte superutilisateur : `python manage.py createsuperuser`
-2. Connectez-vous sur `/admin` pour créer des églises
-3. Les utilisateurs peuvent s'inscrire via `/user/signup`
-4. Les entrées et sorties sont gérées depuis `/manager/`
+Released under the [MIT License](LICENSE).
+
+## Author
+
+**Destin Biringanine** — [GitHub](https://github.com/DestinBir) · [Code Growth Alive](https://codegrowthalive.com)
